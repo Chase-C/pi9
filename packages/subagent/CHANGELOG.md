@@ -4,6 +4,8 @@ This changelog starts with version `v0.2.1`.
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-11-30
+
 ### Changed
 
 - Deliver pending automatic completion notifications as soon as the parent session settles instead of waiting for the next retry.
@@ -390,7 +392,8 @@ This changelog starts with version `v0.2.1`.
 - Add coverage for native inherited extension loading, canonical self-exclusion, SDK child tools, and recursive shared-manager behavior.
 - Add coverage for lifecycle events, session metadata persistence, session guards, command completions, background completion rendering, and resume message rendering.
 
-[Unreleased]: https://github.com/Chase-C/pi9/compare/subagent-v0.12.0...HEAD
+[Unreleased]: https://github.com/Chase-C/pi9/compare/subagent-v0.13.0...HEAD
+[0.13.0]: https://github.com/Chase-C/pi9/compare/subagent-v0.12.0...subagent-v0.13.0
 [0.12.0]: https://github.com/Chase-C/pi9/compare/subagent-v0.11.0...subagent-v0.12.0
 [0.11.0]: https://github.com/Chase-C/pi9/compare/subagent-v0.10.7...subagent-v0.11.0
 [0.10.7]: https://github.com/Chase-C/pi9/compare/subagent-v0.10.6...subagent-v0.10.7
