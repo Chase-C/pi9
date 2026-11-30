@@ -1,4 +1,3 @@
-import { StringEnum } from "@earendil-works/pi-ai";
 import { Type, type Static } from "typebox";
 import { isModelThinkingLevel, MODEL_THINKING_LEVELS } from "./agents.js";
 import { isSubagentId, type SubagentId } from "./identifiers.js";
@@ -14,7 +13,7 @@ export const SpawnTaskSchema = Type.Object({
   label: Type.String({ description: "3-5 words describing what, not how." }),
   skills: Type.Optional(Type.Array(Type.String())),
   model: Type.Optional(Type.String()),
-  thinking: Type.Optional(StringEnum(MODEL_THINKING_LEVELS)),
+  thinking: Type.Optional(Type.Enum([...MODEL_THINKING_LEVELS], { type: "string" })),
   cwd: Type.Optional(Type.String()),
 }, { additionalProperties: false });
 
@@ -29,8 +28,8 @@ export const SteerMessageSchema = Type.Object({
 }, { additionalProperties: false });
 
 export const SubagentParams = Type.Object({
-  action: StringEnum(SUBAGENT_ACTIONS),
-  statuses: Type.Optional(Type.Array(StringEnum(SUBAGENT_STATUSES), { minItems: 1 })),
+  action: Type.Enum([...SUBAGENT_ACTIONS], { type: "string" }),
+  statuses: Type.Optional(Type.Array(Type.Enum([...SUBAGENT_STATUSES], { type: "string" }), { minItems: 1 })),
   collected: Type.Optional(Type.Boolean()),
   spawns: Type.Optional(Type.Array(SpawnTaskSchema, { minItems: 1 })),
   resumes: Type.Optional(Type.Array(ResumeTaskSchema, { minItems: 1 })),

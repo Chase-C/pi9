@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
-  appendPersonaBaseline,
   createPersonaActivationMessage,
   createPersonaChangeMessage,
+  formatPersonaBaseline,
 } from "../src/instructions.js";
 import type { Persona } from "../src/types.js";
 
@@ -14,9 +14,9 @@ const planner: Persona = {
 };
 
 describe("persona instructions", () => {
-  it("appends usage guidance and the persona baseline to the system prompt", () => {
-    expect(appendPersonaBaseline("Base prompt", planner)).toBe(
-      "Base prompt\n\n## Persona usage\n\nFollow the persona baseline below unless a later persona-change message supersedes it. The newest persona-change message is authoritative.\n\n## Persona baseline: planner\n\nExplore first and return a numbered implementation plan.",
+  it("formats usage guidance and the persona baseline as section content", () => {
+    expect(formatPersonaBaseline(planner)).toBe(
+      "## Persona usage\n\nFollow the persona baseline below unless a later persona-change message supersedes it. The newest persona-change message is authoritative.\n\n## Persona baseline: planner\n\nExplore first and return a numbered implementation plan.",
     );
   });
 

@@ -31,6 +31,8 @@ export async function launchQuestionnaire(
       else if (deadline?.signal) deadline.signal.addEventListener("abort", abortListener, { once: true });
 
       return component;
+    }, {
+      blocked: { kind: "question", message: params.question.split(/\r?\n/, 1)[0] || "Ask" },
     });
     return answer ?? null;
   } finally {

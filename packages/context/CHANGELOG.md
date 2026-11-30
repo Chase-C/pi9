@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Update dependencies and set the minimum supported versions to Pi 1.7.0 and Node.js 22.19.0.
+
+### Fixed
+
+- Include skills exposed through Bash, the final project instructions file, and per-tool rules in the context breakdown.
+- Report the compaction reserve for the current model, including model-specific overrides.
+
 ## [0.2.3] - 2026-08-03
 
 ### Changed

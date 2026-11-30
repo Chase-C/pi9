@@ -4,6 +4,11 @@ All notable changes to `@pi9/todo` will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+- Update dependencies and set the minimum supported versions to Pi 1.7.0 and Node.js 22.19.0.
+- Adapt todo card renderers to Pi's readonly render output without changing tool execution or widget behavior.
+
 ## [0.3.7] - 2026-08-03
 
 ### Changed

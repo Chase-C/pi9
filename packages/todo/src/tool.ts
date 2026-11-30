@@ -108,7 +108,7 @@ class LiveSetResult implements Component {
 
   invalidate(): void {}
 
-  render(width: number): string[] {
+  render(width: number): readonly string[] {
     const details = this.result.details;
     const liveResult: TodoRenderInput = !this.isCurrent() || !details
       ? this.result

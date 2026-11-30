@@ -170,7 +170,7 @@ export interface NotifierContext {
 }
 type Handler = (event: unknown, ctx?: NotifierContext) => void;
 export interface CompletionNotifierPi {
-  on?(event: "agent_end" | "turn_end" | "tool_execution_start" | "tool_execution_end" | "session_start" | "session_shutdown", handler: Handler): void;
+  on?(event: "agent_end" | "agent_settled" | "turn_end" | "tool_execution_start" | "tool_execution_end" | "session_start" | "session_shutdown", handler: Handler): void;
   sendMessage?(message: { customType: string; content: string; display?: boolean; details?: unknown }, options?: { triggerTurn?: boolean; deliverAs?: "steer" | "followUp" | "nextTurn" }): void | Promise<void>;
 }
 export interface CompletionNotifierDeps {
@@ -205,6 +205,7 @@ export class CompletionNotifier {
     deps.pi.on?.("session_start", (_e, ctx) => { this.ctx = ctx; this.arm(0); });
     deps.pi.on?.("session_shutdown", () => { this.ctx = undefined; this.cancel(); this.cancelGrace(); this.clearClaims(); });
     deps.pi.on?.("agent_end", (_e, ctx) => this.opportunity(ctx));
+    deps.pi.on?.("agent_settled", (_e, ctx) => this.opportunity(ctx));
     deps.pi.on?.("turn_end", (_e, ctx) => this.opportunity(ctx));
     deps.pi.on?.("tool_execution_start", (event, ctx) => this.onToolStart(event, ctx));
     deps.pi.on?.("tool_execution_end", event => this.onToolEnd(event));

@@ -2,6 +2,8 @@
 
 Pi9 is a collection of extensions for the [Pi coding agent](https://github.com/badlogic/pi-mono).
 
+Minimum supported Pi version: **1.7.0**. Development requires **Node.js 22.19.0** or newer.
+
 ## Packages
 
 - [`@pi9/ask`](./packages/ask) — an interactive tool for asking the user focused questions.

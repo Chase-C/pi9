@@ -169,6 +169,33 @@ test("does not reinterpret an unknown qualified reference as a different bare mo
   });
 });
 
+test("records the child session's effective tools rather than the requested list", async () => {
+  const parent = model("parent-provider", "parent-model");
+  const agent = new Conversation("amber-acorn" as any, { ...config, tools: ["read", "bash"] }, {
+    kind: "spawn", agent: "worker", prompt: "first", label: "first",
+  }, () => {});
+  const session = {
+    model: parent,
+    getActiveToolNames: () => ["read"],
+    messages: [{ role: "assistant", content: [{ type: "text", text: "finished" }] }],
+    subscribe: () => () => {},
+    prompt: async () => {},
+  };
+  const createAgentSession = vi.fn(async () => ({ session }));
+  await executeGeneration({ cwd: "/work", model: parent } as any, agent, agent.requireCurrentGeneration(), undefined, {
+    ...DEFAULT_EXECUTE_GENERATION_DEPENDENCIES,
+    getAgentDir: () => "/agent",
+    loadExtensionPaths: async () => [],
+    ResourceLoader: class { async reload() {} },
+    sessionManager: () => ({}),
+    settingsManager: () => ({}),
+    createAgentSession,
+  } as any);
+
+  expect(createAgentSession).toHaveBeenCalledWith(expect.objectContaining({ tools: ["read", "bash"] }));
+  expect(agent.snapshot().effectiveConfig?.tools).toEqual(["read"]);
+});
+
 test("Generation terminalizes an invalid requested model before session allocation", async () => {
   const parent = model("parent-provider", "parent-model");
   const invalidConfig = { ...config, model: "missing" };

@@ -1,10 +1,9 @@
-import { StringEnum } from "@earendil-works/pi-ai";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
 import type { Persona } from "./types.js";
 
 const PersonaToolParameters = Type.Object({
-  action: StringEnum(["list", "set", "clear"] as const),
+  action: Type.Enum(["list", "set", "clear"], { type: "string" }),
   persona: Type.Optional(
     Type.String({ description: "Persona name; required when action is set" }),
   ),

@@ -46,7 +46,7 @@ function fixture(mode: "auto" | "steer" | "none" = "auto", idle = true, send?: (
     sendMessage(message: any, options: any) { sent.push({ message, options }); return send?.(message, options); },
   };
   const notifier = new CompletionNotifier({ pi, manager, getMode: () => mode, scheduleRetry: (fn, delay) => { const item = { fn, delay, cancelled: false }; scheduled.push(item); return () => { item.cancelled = true; }; } });
-  return { generation, conversations, sent, notified, scheduled, notifier, flush(maxDelay = 0) { for (;;) { const index = scheduled.findIndex(item => item.delay <= maxDelay); if (index < 0) break; const item = scheduled.splice(index, 1)[0]; if (!item.cancelled) item.fn(); } }, fire(event: string, value: unknown = {}) { handlers.get(event)?.(value, { isIdle: () => idle, hasUI: true, ui: { notify: (message: string, level: string) => notified.push({ message, level }) } }); }, update(kind: string, updatedGeneration: any = generation) { const conversation = conversations.find(value => value.generations.includes(updatedGeneration)); listener?.({ conversationId: conversation?.conversationId, snapshot: () => ({ generations: [updatedGeneration] }) }, kind); } };
+  return { generation, conversations, sent, notified, scheduled, notifier, setIdle(value: boolean) { idle = value; }, flush(maxDelay = 0) { for (;;) { const index = scheduled.findIndex(item => item.delay <= maxDelay); if (index < 0) break; const item = scheduled.splice(index, 1)[0]; if (!item.cancelled) item.fn(); } }, fire(event: string, value: unknown = {}) { handlers.get(event)?.(value, { isIdle: () => idle, hasUI: true, ui: { notify: (message: string, level: string) => notified.push({ message, level }) } }); }, update(kind: string, updatedGeneration: any = generation) { const conversation = conversations.find(value => value.generations.includes(updatedGeneration)); listener?.({ conversationId: conversation?.conversationId, snapshot: () => ({ generations: [updatedGeneration] }) }, kind); } };
 }
 
 test("notifies a terminal generation once without leaking output", () => {
@@ -57,6 +57,21 @@ test("notifies a terminal generation once without leaking output", () => {
   assert.deepEqual(f.notified, [{ message: "1 subagent finished: worker (primary task) · completed", level: "info" }]);
   assert.doesNotMatch(JSON.stringify(f.sent[0]), /SECRET/);
   f.fire("turn_end");
+  assert.equal(f.sent.length, 1);
+  f.notifier.unsubscribe();
+});
+
+test("automatic completion delivers when the parent settles without waiting for its retry timer", () => {
+  const f = fixture("auto", false);
+  f.fire("session_start"); f.flush();
+  f.fire("agent_end");
+  assert.equal(f.sent.length, 0);
+
+  f.setIdle(true);
+  f.fire("agent_settled");
+  assert.equal(f.sent.length, 1);
+  assert.deepEqual(f.sent[0].options, { triggerTurn: true });
+  f.flush(500);
   assert.equal(f.sent.length, 1);
   f.notifier.unsubscribe();
 });

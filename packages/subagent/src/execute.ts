@@ -154,15 +154,12 @@ export async function executeGeneration(
 
   const effectiveModel = session.model ?? selectedModel;
   const effectiveThinking = session.thinkingLevel ?? requestedThinking;
-  const activeTools = typeof session.getActiveToolNames === "function"
-    ? session.getActiveToolNames()
-    : requestedConfig.tools ?? [];
   agent.setEffectiveConfig({
     ...(effectiveModel ? { model: `${effectiveModel.provider}/${effectiveModel.id}` } : {}),
     ...(effectiveThinking ? { thinking: effectiveThinking as ModelThinkingLevel } : {}),
     cwd,
     skills: requestedSkills,
-    tools: activeTools,
+    tools: session.getActiveToolNames(),
   });
 
   if (signal?.aborted) {

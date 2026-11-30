@@ -1,7 +1,8 @@
-import type { BuildSystemPromptOptions } from "@earendil-works/pi-coding-agent";
-import { describe, expect, it } from "vitest";
+import { SettingsManager, formatSkillsForPrompt, type BuildSystemPromptOptions } from "@earendil-works/pi-coding-agent";
+import { describe, expect, it, vi } from "vitest";
 import {
   buildContextReport,
+  collectCompactionDetails,
   collectConversationDetails,
   collectMemoryDetails,
   collectSkillDetails,
@@ -11,8 +12,8 @@ import {
 
 describe("buildContextReport", () => {
   it("builds a complete report from the current command context", () => {
-    const memoryPrompt = '<project_instructions path="AGENTS.md">\ncurrent rules\n</project_instructions>\n\n';
-    const systemPrompt = `current prompt\n${memoryPrompt}`;
+    const memoryPrompt = '<project_instructions path="AGENTS.md">\ncurrent rules\n</project_instructions>';
+    const systemPrompt = `current prompt\n<project_context>\n${memoryPrompt}\n</project_context>`;
     const pi = {
       getThinkingLevel: () => "medium",
       getActiveTools: () => [],
@@ -52,6 +53,22 @@ describe("buildContextReport", () => {
         toolCallCounts: new Map(),
       },
     });
+  });
+
+  it("reports the reserve configured for the current model", () => {
+    const settings = SettingsManager.inMemory({
+      compaction: { reserveTokens: 1_000, modelOverrides: { "test/model": { reserveTokens: 5_000 } } },
+    });
+    const create = vi.spyOn(SettingsManager, "create").mockReturnValue(settings);
+    try {
+      expect(collectCompactionDetails({
+        cwd: "/project",
+        model: { provider: "test", id: "model" },
+        isProjectTrusted: () => false,
+      } as never)).toEqual({ enabled: true, reserveTokens: 5_000 });
+    } finally {
+      create.mockRestore();
+    }
   });
 
   it("counts compactions on the current branch", () => {
@@ -171,7 +188,7 @@ describe("buildContextReport", () => {
       cwd: "/project",
       selectedTools: ["demo"],
       toolSnippets: { demo: "Perform demo work" },
-      promptGuidelines: ["Use demo for demo work.", "Keep demo output short."],
+      toolGuidelines: { demo: ["Use demo for demo work.", "Keep demo output short."] },
     };
 
     const [tool] = collectToolDetails(pi as never, promptOptions);
@@ -216,7 +233,7 @@ describe("buildContextReport", () => {
       customPrompt: "Custom prompt",
       selectedTools: ["demo"],
       toolSnippets: { demo: "Perform demo work" },
-      promptGuidelines: ["Use demo"],
+      toolGuidelines: { demo: ["Use demo"] },
     });
 
     expect(tool?.promptTokens).toBe(0);
@@ -240,7 +257,7 @@ describe("buildContextReport", () => {
     const promptOptions = {
       cwd: "/project",
       selectedTools: ["first", "second"],
-      promptGuidelines: ["Shared rule", "Shared rule"],
+      toolGuidelines: { first: ["Shared rule"], second: ["Shared rule"] },
     };
 
     const tools = collectToolDetails(pi as never, promptOptions);
@@ -271,18 +288,21 @@ describe("buildContextReport", () => {
 
     expect(collectMemoryDetails(promptOptions)).toEqual([{
       path: "AGENTS.md",
-      tokens: estimateTokens('<project_instructions path="AGENTS.md">\nrules\n</project_instructions>\n\n'),
+      tokens: estimateTokens('<project_instructions path="AGENTS.md">\nrules\n</project_instructions>'),
     }]);
-    expect(collectSkillDetails({} as never, promptOptions)[0]?.descTokens).toBe(estimateTokens([
+    expect(collectSkillDetails(promptOptions)[0]?.descTokens).toBe(estimateTokens([
       "  <skill>",
       "    <name>review</name>",
       "    <description>Review code</description>",
       "    <location>/skills/review/SKILL.md</location>",
       "  </skill>",
     ].join("\n")));
-    expect(collectSkillDetails({} as never, { ...promptOptions, selectedTools: [] })).toEqual([]);
+    const bashPrompt = formatSkillsForPrompt(promptOptions.skills!, "bash");
+    expect(collectSkillDetails({ ...promptOptions, selectedTools: ["bash"] }, bashPrompt))
+      .toMatchObject([{ name: "review" }]);
+    expect(collectSkillDetails({ ...promptOptions, selectedTools: [] })).toEqual([]);
     expect(collectMemoryDetails(promptOptions, "replacement prompt")).toEqual([]);
-    expect(collectSkillDetails({} as never, promptOptions, "replacement prompt")).toEqual([]);
+    expect(collectSkillDetails(promptOptions, "replacement prompt")).toEqual([]);
   });
 
   it("recognizes built-in tools from Pi provenance metadata", () => {

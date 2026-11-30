@@ -38,7 +38,7 @@ export class TodoToolFrame implements Component {
     }
   }
 
-  render(width: number): string[] {
+  render(width: number): readonly string[] {
     const safeWidth = normalizeWidth(width);
     const paddingX = normalizePadding(this.options.paddingX, 1);
     const paddingY = normalizePadding(this.options.paddingY, 1);

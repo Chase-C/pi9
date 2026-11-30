@@ -4,6 +4,11 @@ All notable changes to `@pi9/persona` will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+- Add the persona baseline as a named prompt section so it composes with other extensions and respects explicitly forced prompts.
+- Update dependencies and set the minimum supported versions to Pi 1.7.0 and Node.js 22.19.0.
+
 ## [0.2.1] - 2026-07-26
 
 ### Changed

@@ -30,7 +30,7 @@
     "todo"
   ],
   "engines": {
-    "node": ">=22.0.0"
+    "node": ">=22.19.0"
   },
   "publishConfig": {
     "access": "public"
@@ -54,12 +54,16 @@
     "image": "https://raw.githubusercontent.com/Chase-C/pi9/main/packages/todo/media/todo-plan.png"
   },
   "peerDependencies": {
-    "@earendil-works/pi-coding-agent": "*"
+    "@earendil-works/pi-coding-agent": "*",
+    "@earendil-works/pi-tui": "*",
+    "typebox": "*"
   },
   "devDependencies": {
-    "@earendil-works/pi-coding-agent": "^0.82.1",
-    "@types/node": "^24.0.0",
-    "typescript": "~6.0.3",
-    "vitest": "^4.1.6"
+    "@earendil-works/pi-coding-agent": "1.7.0",
+    "@earendil-works/pi-tui": "1.7.0",
+    "@types/node": "^26.6.11",
+    "typebox": "^1.4.7",
+    "typescript": "~7.0.2",
+    "vitest": "^5.1.2"
   }
 }

@@ -76,6 +76,12 @@ function createHarness(): Harness {
   return { appendEntry, sendMessage, command, events, shortcuts, tool };
 }
 
+function startWithPromptOptions(harness: Harness, ctx: TestContext) {
+  const systemPromptOptions: { sections: Record<string, string>; forceSystemPrompt?: string } = { sections: {} };
+  harness.events.before_agent_start({ systemPromptOptions }, ctx);
+  return systemPromptOptions.sections;
+}
+
 function createContext(
   branch: unknown[] = [],
   options: { cwd?: string; trusted?: boolean; contextEntries?: unknown[] } = {},
@@ -119,20 +125,29 @@ describe("persona extension", () => {
     expect(harness.events.before_agent_start({ systemPrompt: "Base prompt" }, ctx)).toBeUndefined();
   });
 
-  it("uses two system-prompt sections when a persona is selected before the first turn", async () => {
+  it("adds a named persona section without replacing the prompt or another section", async () => {
     const harness = createHarness();
     const ctx = createContext();
     harness.events.session_start({}, ctx);
 
     await harness.command.handler("planner", ctx);
-    const result = harness.events.before_agent_start({ systemPrompt: "Base prompt" }, ctx);
+    const systemPromptOptions = {
+      forceSystemPrompt: "Explicit replacement",
+      sections: { other: "Another extension's content" },
+    };
+    const result = harness.events.before_agent_start({ systemPromptOptions }, ctx);
 
     expect(harness.appendEntry).toHaveBeenCalledWith("persona-state", {
       activeName: "planner",
       baselineName: "planner",
     });
-    expect(result).toMatchObject({
-      systemPrompt: expect.stringContaining("## Persona baseline: planner"),
+    expect(result).toBeUndefined();
+    expect(systemPromptOptions).toEqual({
+      forceSystemPrompt: "Explicit replacement",
+      sections: {
+        other: "Another extension's content",
+        persona: expect.stringContaining("## Persona baseline: planner"),
+      },
     });
     expect(harness.sendMessage).not.toHaveBeenCalled();
     expect(ctx.ui.setStatus).toHaveBeenLastCalledWith("persona", "persona:planner");
@@ -194,15 +209,13 @@ describe("persona extension", () => {
     expect(ctx.ui.setStatus).toHaveBeenLastCalledWith("persona", "persona:planner");
 
     await harness.command.handler("none", ctx);
-    const result = harness.events.before_agent_start({ systemPrompt: "Base prompt" }, ctx);
+    const sections = startWithPromptOptions(harness, ctx);
 
     expect(harness.appendEntry).toHaveBeenLastCalledWith("persona-state", {
       activeName: null,
       baselineName: "planner",
     });
-    expect(result).toEqual({
-      systemPrompt: expect.stringContaining("## Persona baseline: planner"),
-    });
+    expect(sections.persona).toContain("## Persona baseline: planner");
     expect(harness.sendMessage).toHaveBeenCalledWith(
       expect.objectContaining({
         customType: "persona-change",
@@ -228,11 +241,7 @@ describe("persona extension", () => {
     ]);
     harness.events.session_start({}, ctx);
 
-    const result = harness.events.before_agent_start({ systemPrompt: "Base prompt" }, ctx);
-
-    expect(result).toEqual({
-      systemPrompt: expect.stringContaining("## Persona baseline: planner"),
-    });
+    expect(startWithPromptOptions(harness, ctx).persona).toContain("## Persona baseline: planner");
     expect(harness.sendMessage).not.toHaveBeenCalled();
   });
 
@@ -251,14 +260,10 @@ describe("persona extension", () => {
       activeName: "reviewer",
       baselineName: "reviewer",
     });
-    expect(harness.events.before_agent_start({ systemPrompt: "Base prompt" }, ctx)).toEqual({
-      systemPrompt: expect.stringContaining("## Persona baseline: reviewer"),
-    });
+    expect(startWithPromptOptions(harness, ctx).persona).toContain("## Persona baseline: reviewer");
 
     await harness.command.handler("planner", ctx);
-    expect(harness.events.before_agent_start({ systemPrompt: "Base prompt" }, ctx)).toEqual({
-      systemPrompt: expect.stringContaining("## Persona baseline: reviewer"),
-    });
+    expect(startWithPromptOptions(harness, ctx).persona).toContain("## Persona baseline: reviewer");
     expect(harness.sendMessage).toHaveBeenCalledWith(
       expect.objectContaining({
         customType: "persona-change",
@@ -452,18 +457,14 @@ describe("persona extension", () => {
     const trustedContext = createContext([], { cwd: project, trusted: true });
     trustedHarness.events.session_start({}, trustedContext);
     await trustedHarness.command.handler("planner", trustedContext);
-    expect(trustedHarness.events.before_agent_start({ systemPrompt: "Base" }, trustedContext)).toMatchObject({
-      systemPrompt: expect.stringContaining("## Persona baseline: planner\n\nProject planner"),
-    });
+    expect(startWithPromptOptions(trustedHarness, trustedContext).persona)
+      .toContain("## Persona baseline: planner\n\nProject planner");
 
     const untrustedHarness = createHarness();
     const untrustedContext = createContext([], { cwd: project, trusted: false });
     untrustedHarness.events.session_start({}, untrustedContext);
     await untrustedHarness.command.handler("planner", untrustedContext);
-    expect(untrustedHarness.events.before_agent_start({ systemPrompt: "Base" }, untrustedContext)).toMatchObject({
-      systemPrompt: expect.stringContaining(
-        "## Persona baseline: planner\n\nExplore first and return a numbered implementation plan.",
-      ),
-    });
+    expect(startWithPromptOptions(untrustedHarness, untrustedContext).persona)
+      .toContain("## Persona baseline: planner\n\nExplore first and return a numbered implementation plan.");
   });
 });

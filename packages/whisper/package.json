@@ -29,7 +29,7 @@
     "whisper"
   ],
   "engines": {
-    "node": ">=22.0.0"
+    "node": ">=22.19.0"
   },
   "publishConfig": {
     "access": "public"
@@ -53,14 +53,12 @@
     "prompts": []
   },
   "peerDependencies": {
-    "@mariozechner/pi-ai": "*",
-    "@mariozechner/pi-coding-agent": "*",
+    "@earendil-works/pi-coding-agent": "*",
     "typebox": "*"
   },
   "devDependencies": {
-    "@mariozechner/pi-ai": "*",
-    "@mariozechner/pi-coding-agent": "*",
-    "@types/node": "*",
-    "typebox": "*"
+    "@earendil-works/pi-coding-agent": "1.7.0",
+    "@types/node": "^26.6.11",
+    "typebox": "^1.4.7"
   }
 }

@@ -31,7 +31,7 @@
     "mode"
   ],
   "engines": {
-    "node": ">=22.0.0"
+    "node": ">=22.19.0"
   },
   "publishConfig": {
     "access": "public"
@@ -54,19 +54,17 @@
     "prompts": []
   },
   "peerDependencies": {
-    "@earendil-works/pi-ai": "*",
     "@earendil-works/pi-coding-agent": "*",
     "typebox": "*"
   },
   "devDependencies": {
-    "@earendil-works/pi-ai": "^0.82.1",
-    "@earendil-works/pi-coding-agent": "^0.82.1",
-    "@types/node": "^24.0.0",
-    "typebox": "^1.1.38",
-    "typescript": "~6.0.3",
-    "vitest": "^4.1.6"
+    "@earendil-works/pi-coding-agent": "1.7.0",
+    "@types/node": "^26.6.11",
+    "typebox": "^1.4.7",
+    "typescript": "~7.0.2",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
-    "yaml": "^2.9.0"
+    "yaml": "^2.9.1"
   }
 }

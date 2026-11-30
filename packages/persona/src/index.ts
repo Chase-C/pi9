@@ -7,7 +7,7 @@ import {
 } from "@earendil-works/pi-coding-agent";
 import { PersonaConfig } from "./config.js";
 import {
-  appendPersonaBaseline,
+  formatPersonaBaseline,
   createPersonaActivationMessage,
   createPersonaChangeMessage,
 } from "./instructions.js";
@@ -157,10 +157,7 @@ export default function personaExtension(pi: ExtensionAPI): void {
   pi.on("before_agent_start", (event, ctx) => {
     communicatePersona(ctx);
     const baselinePersona = state.baselineName ? config.get(state.baselineName) : undefined;
-    if (!baselinePersona) return;
-    return {
-      systemPrompt: appendPersonaBaseline(event.systemPrompt, baselinePersona),
-    };
+    if (baselinePersona) event.systemPromptOptions.sections.persona = formatPersonaBaseline(baselinePersona);
   });
 
   pi.on("session_compact", () => {

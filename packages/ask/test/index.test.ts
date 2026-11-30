@@ -224,9 +224,9 @@ describe("ask extension integration", () => {
 
   it("normalizes without mutating the questionnaire and uses custom TUI", async () => {
     const { tool, emit } = register();
-    const params = { question: "  Choose?  ", options: [{ label: " Yes " }], allowFreeform: false };
+    const params = { question: "  Choose?\nMore detail.  ", options: [{ label: " Yes " }], allowFreeform: false };
     const custom = vi.fn(async (factory, options) => {
-      expect(options).toBeUndefined();
+      expect(options).toEqual({ blocked: { kind: "question", message: "Choose?" } });
       let completed: unknown;
       const component = await factory({ requestRender: vi.fn() }, theme(), keybindings(), (value: unknown) => { completed = value; });
       component.handleInput("\r");
@@ -235,7 +235,7 @@ describe("ask extension integration", () => {
 
     const result = await tool.execute("id", params, undefined, undefined, { mode: "tui", hasUI: true, ui: { custom } });
     expect(result.details).toEqual({ status: "answered", answer: { selections: [{ option: 0 }] } });
-    expect(params).toEqual({ question: "  Choose?  ", options: [{ label: " Yes " }], allowFreeform: false });
+    expect(params).toEqual({ question: "  Choose?\nMore detail.  ", options: [{ label: " Yes " }], allowFreeform: false });
     expect(emit).toHaveBeenCalledWith("ask:answered", result.details);
   });
 
