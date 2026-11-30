@@ -4,6 +4,14 @@ All notable changes to `@pi9/ask` will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- Report that Pi is waiting on a question while the questionnaire is open in terminals that support program status.
+
+### Changed
+
+- Update dependencies and set the minimum supported versions to Pi 1.7.0 and Node.js 22.19.0.
+
 ## [0.4.2] - 2026-08-03
 
 ### Changed

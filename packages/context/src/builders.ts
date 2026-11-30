@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import {
   buildSessionContext,
   estimateTokens as estimateMessageTokens,
+  formatSkillsForPrompt,
   getAgentDir,
   SettingsManager,
   type BuildSystemPromptOptions,
@@ -50,7 +51,7 @@ export function buildContextReport(
     compaction,
     promptTokens: estimateTokens(systemPrompt),
     tools: collectToolDetails(pi, promptOptions, systemPrompt),
-    skills: collectSkillDetails(pi, promptOptions, systemPrompt),
+    skills: collectSkillDetails(promptOptions, systemPrompt),
     memory: collectMemoryDetails(promptOptions, systemPrompt),
     snapshot: { capturedAt: Date.now() },
     conversation: collectConversationDetails(ctx),
@@ -60,7 +61,7 @@ export function buildContextReport(
 export function collectCompactionDetails(ctx: ExtensionCommandContext): CompactionDetails {
   const settings = SettingsManager.create(ctx.cwd, getAgentDir(), {
     projectTrusted: ctx.isProjectTrusted(),
-  }).getCompactionSettings();
+  }).getCompactionSettings(ctx.model);
   return {
     enabled: settings.enabled,
     reserveTokens: settings.reserveTokens,
@@ -75,45 +76,26 @@ export function estimateTokens(text: unknown): number {
 }
 
 export function collectSkillDetails(
-  pi: ExtensionAPI,
-  promptOptions?: BuildSystemPromptOptions,
+  promptOptions: BuildSystemPromptOptions,
   systemPrompt?: string,
 ): SkillDetails[] {
   const details: SkillDetails[] = [];
-  if (promptOptions?.selectedTools && !promptOptions.selectedTools.includes("read")) {
-    return details;
-  }
-
-  const skills = promptOptions
-    ? (promptOptions.skills ?? []).filter((skill) => !skill.disableModelInvocation)
-    : pi.getCommands().filter((cmd) => cmd.source === "skill");
+  const selectedTools = promptOptions.selectedTools ?? ["read"];
+  if (!selectedTools.some(name => name === "read" || name === "bash")) return details;
 
   const visited = new Set<string>();
-  skills.forEach((skill) => {
+  for (const skill of promptOptions.skills ?? []) {
     const key = `${skill.name}-${skill.sourceInfo.scope}`;
-    if (visited.has(key)) {
-      return;
-    }
+    const promptEntry = formatSkillsForPrompt([skill]).match(/  <skill>\n[\s\S]*?\n  <\/skill>/)?.[0];
+    if (!promptEntry || visited.has(key) || (systemPrompt !== undefined && !systemPrompt.includes(promptEntry))) continue;
     visited.add(key);
 
     let content = "";
-    const path = "filePath" in skill && typeof skill.filePath === "string"
-      ? skill.filePath
-      : skill.sourceInfo.path;
     try {
-      content = readFileSync(path, "utf-8");
+      content = readFileSync(skill.filePath, "utf-8");
     } catch {
       // Missing skill files should not make /context fail.
     }
-
-    const promptEntry = [
-      "  <skill>",
-      `    <name>${escapeXml(skill.name)}</name>`,
-      `    <description>${escapeXml(skill.description ?? "")}</description>`,
-      `    <location>${escapeXml(path)}</location>`,
-      "  </skill>",
-    ].join("\n");
-    if (systemPrompt !== undefined && !systemPrompt.includes(promptEntry)) return;
 
     details.push({
       name: skill.name,
@@ -121,7 +103,7 @@ export function collectSkillDetails(
       bodyTokens: estimateTokens(content),
       scope: skill.sourceInfo.scope === "project" ? "project" : "user",
     });
-  });
+  }
 
   details.sort((a, b) => b.descTokens - a.descTokens || a.name.localeCompare(b.name));
   return details;
@@ -134,7 +116,7 @@ export function collectToolDetails(
 ): ToolDetails[] {
   const active = pi.getActiveTools();
   const tools = new Map(pi.getAllTools().map((tool) => [tool.name, tool]));
-  const promptParts = collectToolPromptParts(tools, active, promptOptions, systemPrompt);
+  const promptParts = collectToolPromptParts(active, promptOptions, systemPrompt);
   const details: ToolDetails[] = [];
 
   for (const tool of tools.values()) {
@@ -170,7 +152,6 @@ export function collectToolDetails(
 }
 
 function collectToolPromptParts(
-  tools: Map<string, ReturnType<ExtensionAPI["getAllTools"]>[number]>,
   active: string[],
   promptOptions?: BuildSystemPromptOptions,
   systemPrompt?: string,
@@ -178,7 +159,8 @@ function collectToolPromptParts(
   const parts = new Map<string, string[]>();
   if (!promptOptions || promptOptions.customPrompt) return parts;
 
-  const activeNames = promptOptions.selectedTools ?? active;
+  const activeNames = (promptOptions.selectedTools ?? active)
+    .filter(name => !promptOptions.hiddenTools?.includes(name));
   const append = (name: string, text: string): void => {
     if (systemPrompt !== undefined && !systemPrompt.includes(text)) return;
     const current = parts.get(name) ?? [];
@@ -192,31 +174,23 @@ function collectToolPromptParts(
   }
 
   const attributedGuidelines = new Set<string>();
-  if (
-    activeNames.includes("bash") &&
-    !activeNames.some((name) => name === "grep" || name === "find" || name === "ls")
-  ) {
-    const guideline = "Use bash for file operations like ls, rg, find";
-    append("bash", `- ${guideline}`);
-    attributedGuidelines.add(guideline);
+  if (!activeNames.some(name => name === "grep" || name === "find" || name === "ls")) {
+    const hasBash = activeNames.includes("bash");
+    const hasPowerShell = activeNames.includes("powershell");
+    if (hasBash || hasPowerShell) {
+      const guideline = hasBash && hasPowerShell
+        ? "Use bash or PowerShell for file operations like listing, searching, and finding files"
+        : hasBash ? "Use bash for file operations like ls, rg, find"
+          : "Use PowerShell for file operations like listing, searching, and finding files";
+      append(hasBash ? "bash" : "powershell", `- ${guideline}`);
+      attributedGuidelines.add(guideline);
+    }
   }
 
-  const includedGuidelines = new Set(
-    (promptOptions.promptGuidelines ?? [])
-      .map((guideline) => guideline.trim())
-      .filter((guideline) => guideline.length > 0),
-  );
   for (const name of activeNames) {
-    const tool = tools.get(name);
-    if (!tool) continue;
-
-    const toolGuidelines = new Set(
-      (tool.promptGuidelines ?? [])
-        .map((guideline) => guideline.trim())
-        .filter((guideline) => guideline.length > 0),
-    );
-    for (const guideline of toolGuidelines) {
-      if (!includedGuidelines.has(guideline) || attributedGuidelines.has(guideline)) continue;
+    for (const rule of promptOptions.toolGuidelines?.[name] ?? []) {
+      const guideline = rule.trim();
+      if (!guideline || attributedGuidelines.has(guideline)) continue;
       append(name, `- ${guideline}`);
       attributedGuidelines.add(guideline);
     }
@@ -231,7 +205,7 @@ export function collectMemoryDetails(
 ): MemoryDetails[] {
   const files = promptOptions?.contextFiles ?? [];
   const details = files.flatMap((file): MemoryDetails[] => {
-    const promptEntry = `<project_instructions path="${file.path}">\n${file.content}\n</project_instructions>\n\n`;
+    const promptEntry = `<project_instructions path="${file.path}">\n${file.content}\n</project_instructions>`;
     if (systemPrompt !== undefined && !systemPrompt.includes(promptEntry)) return [];
     return [{ path: file.path, tokens: estimateTokens(promptEntry) }];
   });
@@ -293,15 +267,6 @@ function collectAssistantStats(
       toolCallCounts.set(block.name, (toolCallCounts.get(block.name) ?? 0) + 1);
     }
   }
-}
-
-function escapeXml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/\"/g, "&quot;")
-    .replace(/'/g, "&apos;");
 }
 
 function countImageBlocks(content: unknown): number {

@@ -47,7 +47,9 @@ describe("launchQuestionnaire", () => {
 
     expect(components.at(-2)).not.toBe(components.at(-1));
     expect(components.at(-1)?.options).toMatchObject({ tui: "tui", theme: "theme", keybindings: "keys", ...params });
-    expect(second.custom).toHaveBeenCalledWith(expect.any(Function));
+    expect(second.custom).toHaveBeenCalledWith(expect.any(Function), {
+      blocked: { kind: "question", message: "Choose" },
+    });
   });
 
   it("passes the active deadline to the component", async () => {

@@ -1,4 +1,3 @@
-import { StringEnum } from "@earendil-works/pi-ai";
 import { Type } from "typebox";
 import { TODO_ACTIONS, TODO_STATUSES } from "./types.js";
 
@@ -17,12 +16,12 @@ export const TodoPhaseSchema = Type.Object({
 export const TodoTransitionSchema = Type.Object({
   phase: Type.String(),
   task: Type.String(),
-  status: StringEnum(TODO_STATUSES, { description: "Status to assign to the task." }),
+  status: Type.Enum([...TODO_STATUSES], { type: "string", description: "Status to assign to the task." }),
 }, { additionalProperties: false });
 
 /** Flat provider-facing schema. Action-specific requirements are enforced by the transition. */
 export const TodoParamsSchema = Type.Object({
-  action: StringEnum(TODO_ACTIONS),
+  action: Type.Enum([...TODO_ACTIONS], { type: "string" }),
   phases: Type.Optional(Type.Array(TodoPhaseSchema, { minItems: 1 })),
   transitions: Type.Optional(Type.Array(TodoTransitionSchema, { minItems: 1 })),
   workingOn: Type.Optional(Type.String({ description: "Concise summary of the current work." })),

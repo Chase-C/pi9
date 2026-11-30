@@ -20,6 +20,6 @@
     "release:whisper": "node scripts/release.mjs whisper"
   },
   "devDependencies": {
-    "typescript": "~6.0.3"
+    "typescript": "~7.0.2"
   }
 }

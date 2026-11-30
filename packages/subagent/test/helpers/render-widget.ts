@@ -20,7 +20,7 @@ export function renderWidgetContent(
   content: unknown,
   theme: Theme = passthroughTheme(),
   width = 80,
-): string[] {
+): readonly string[] {
   if (typeof content !== "function") return [];
   const component = (content as WidgetComponentFactory)({}, theme);
   return component.render(width);

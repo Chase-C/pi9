@@ -8,8 +8,8 @@ const PERSONA_BASELINE_USAGE =
 const ACTIVATED_PERSONA_USAGE =
   "Follow the active persona below unless a later persona-change message supersedes it. The newest persona-change message is authoritative.";
 
-export function appendPersonaBaseline(systemPrompt: string, persona: Persona): string {
-  return `${systemPrompt}\n\n## Persona usage\n\n${PERSONA_BASELINE_USAGE}\n\n## Persona baseline: ${persona.name}\n\n${persona.instructions}`;
+export function formatPersonaBaseline(persona: Persona): string {
+  return `## Persona usage\n\n${PERSONA_BASELINE_USAGE}\n\n## Persona baseline: ${persona.name}\n\n${persona.instructions}`;
 }
 
 export function createPersonaActivationMessage(persona: Persona) {

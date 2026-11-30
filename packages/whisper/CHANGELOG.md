@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Migrate to `@earendil-works/pi-coding-agent`, remove the unused `pi-ai` dependency, and set the minimum supported versions to Pi 1.7.0 and Node.js 22.19.0.
+
 ## [0.1.0] - 2026-07-09
 
 ### Added

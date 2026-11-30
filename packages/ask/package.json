@@ -30,7 +30,7 @@
     "ask"
   ],
   "engines": {
-    "node": ">=22.0.0"
+    "node": ">=22.19.0"
   },
   "publishConfig": {
     "access": "public"
@@ -59,10 +59,10 @@
     "typebox": "*"
   },
   "devDependencies": {
-    "@earendil-works/pi-coding-agent": "^0.82.1",
-    "@earendil-works/pi-tui": "^0.82.1",
-    "typebox": "^1.0.55",
-    "typescript": "~6.0.3",
-    "vitest": "^4.1.6"
+    "@earendil-works/pi-coding-agent": "1.7.0",
+    "@earendil-works/pi-tui": "1.7.0",
+    "typebox": "^1.4.7",
+    "typescript": "~7.0.2",
+    "vitest": "^5.1.2"
   }
 }

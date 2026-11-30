@@ -4,6 +4,12 @@ This changelog starts with version `v0.2.1`.
 
 ## [Unreleased]
 
+### Changed
+
+- Deliver pending automatic completion notifications as soon as the parent session settles instead of waiting for the next retry.
+- Report the child session's effective tool list directly from Pi's SDK.
+- Update dependencies and set the minimum supported versions to Pi 1.7.0 and Node.js 22.19.0.
+
 ## [0.12.0] - 2026-08-13
 
 ### Breaking
