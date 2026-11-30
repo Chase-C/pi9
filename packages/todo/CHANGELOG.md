@@ -4,6 +4,8 @@ All notable changes to `@pi9/todo` will be documented in this file.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-30
+
 ### Changed
 
 - Update dependencies and set the minimum supported versions to Pi 1.7.0 and Node.js 22.19.0.
@@ -91,7 +93,8 @@ All notable changes to `@pi9/todo` will be documented in this file.
 - Add a persistent configurable widget with focused phase previews, terminal-task summaries, animated activity markers, and flexible placement.
 - Add validated global and trusted-project settings for widget presentation, glyph fallback, and tool-output visibility.
 
-[Unreleased]: https://github.com/Chase-C/pi9/compare/todo-v0.3.7...HEAD
+[Unreleased]: https://github.com/Chase-C/pi9/compare/todo-v0.4.0...HEAD
+[0.4.0]: https://github.com/Chase-C/pi9/compare/todo-v0.3.7...todo-v0.4.0
 [0.3.7]: https://github.com/Chase-C/pi9/compare/todo-v0.3.6...todo-v0.3.7
 [0.3.6]: https://github.com/Chase-C/pi9/compare/todo-v0.3.5...todo-v0.3.6
 [0.3.5]: https://github.com/Chase-C/pi9/compare/todo-v0.3.4...todo-v0.3.5
