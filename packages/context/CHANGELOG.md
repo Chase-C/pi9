@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-30
+
 ### Changed
 
 - Update dependencies and set the minimum supported versions to Pi 1.7.0 and Node.js 22.19.0.
@@ -67,7 +69,8 @@
 - Simplify tool detail lines and remove the report capture-age line.
 - Align development dependencies with Pi 0.80 and remove the unused `typebox` peer.
 
-[Unreleased]: https://github.com/Chase-C/pi9/compare/context-v0.2.3...HEAD
+[Unreleased]: https://github.com/Chase-C/pi9/compare/context-v0.3.0...HEAD
+[0.3.0]: https://github.com/Chase-C/pi9/compare/context-v0.2.3...context-v0.3.0
 [0.2.3]: https://github.com/Chase-C/pi9/compare/context-v0.2.2...context-v0.2.3
 [0.2.2]: https://github.com/Chase-C/pi9/compare/context-v0.2.1...context-v0.2.2
 [0.2.1]: https://github.com/Chase-C/pi9/compare/context-v0.2.0...context-v0.2.1
